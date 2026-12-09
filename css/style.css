@@ -1,0 +1,263 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Open+Sans:wght@400;600&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Open Sans', 'Segoe UI', Arial, sans-serif;
+  background: #f9f6f1;
+  color: #2d2d2d;
+  line-height: 1.7;
+}
+
+h1, h2, h3 { font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif; }
+
+/* Данные, которые ещё не прислали: видно на странице, ищется по слову todo */
+.todo {
+  background: #fff3a8; color: #6b5200;
+  outline: 1px dashed #c9a400; border-radius: 4px; padding: 0 4px;
+}
+
+/* ─── ГЛАВНЫЙ ЭКРАН ─── */
+/* --w — ширина фото-карточки; от неё считаются масштаб и обрезка фото */
+#landing { background: #1a1a2e; --w: min(100vw, 520px); }
+#landing .card {
+  position: relative; width: 100%; max-width: var(--w); margin: 0 auto;
+  overflow: hidden; display: flex; flex-direction: column;
+  background-color: #1a1a2e;
+  background-image: url('../img/medina-hospital.jpg');
+  background-repeat: no-repeat;
+  /* верх фото (простыня) обрезан — сверху видно лицо Медины */
+  background-size: var(--w) auto;
+  background-position: center calc(var(--w) * -0.16);
+}
+#landing .spacer { height: calc(var(--w) * 0.62); }
+#landing .top {
+  padding: 56px 20px 24px; text-align: center;
+  background: linear-gradient(to bottom, rgba(26,26,46,0) 0%, rgba(26,26,46,0.82) 32%, #1a1a2e 100%);
+}
+#landing .headline {
+  font-weight: 900; font-size: 30px; line-height: 1.2; color: #fff; margin-bottom: 10px;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.35);
+}
+#landing .headline span { color: #b5e06a; }
+#landing .sub { font-size: 17px; font-weight: 600; line-height: 1.45; color: rgba(255,255,255,0.92); }
+#landing .sub strong { color: #f0c040; font-weight: 800; white-space: nowrap; }
+#landing .who { margin-top: 14px; font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.7); }
+#landing .who b { color: #fff; font-weight: 600; }
+#landing .bottom { padding: 24px 16px 28px; text-align: center; }
+#landing .panel {
+  max-width: 520px; margin: 0 auto;
+  background: rgba(255,255,255,0.96); border-radius: 18px;
+  padding: 22px 18px 18px; box-shadow: 0 10px 34px rgba(0,0,0,0.3);
+}
+.requisites-btn {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 48px; margin-top: 14px; padding: 8px 14px;
+  border: 2px solid #8bb650; border-radius: 12px;
+  font-size: 15px; font-weight: 600; line-height: 1.3; color: #4a7020; text-decoration: none;
+  transition: background 0.2s;
+}
+.requisites-btn:hover { background: #eef6e3; }
+
+@media (max-width: 360px) { #landing .headline { font-size: 25px; } }
+@media (min-width: 521px) {
+  #landing .landing-wrap { padding-top: 24px; }
+  #landing .card { border-radius: 20px; }
+}
+@media (min-width: 1000px) {
+  #landing { --w: 440px; }
+  #landing .landing-wrap {
+    display: flex; align-items: center; justify-content: center; gap: 40px;
+    max-width: 1040px; margin: 0 auto; padding: 40px 24px;
+  }
+  #landing .card { flex: 0 0 var(--w); margin: 0; }
+  #landing .bottom { flex: 1; max-width: 520px; padding: 0; }
+}
+
+/* ─── СБОР: полоска ─── */
+.raise { margin: 0 0 18px; }
+.raise-labels {
+  display: flex; justify-content: space-between; gap: 10px;
+  font-size: 14px; color: #666; margin-bottom: 6px;
+}
+.raise-labels strong { color: #1a1a2e; }
+.raise-labels .left { color: #e8401a; }
+.progress-bar { background: #ece7df; border-radius: 50px; height: 10px; overflow: hidden; }
+.progress-fill {
+  height: 100%; width: 0%; border-radius: 50px;
+  background: linear-gradient(90deg, #8bb650, #b5e06a);
+  transition: width 1.5s ease;
+}
+
+/* ─── КНОПКИ СУММ ─── */
+.donate-box { max-width: 520px; margin: 0 auto; }
+.donate-title {
+  font-family: 'Montserrat', sans-serif; font-weight: 700;
+  font-size: 16px; color: #1a1a2e; margin-bottom: 16px;
+}
+.donate-amounts {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 16px 10px; margin-bottom: 12px;
+}
+.donate-amount, .donate-other {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 12px; text-decoration: none;
+  font-family: 'Montserrat', sans-serif; font-weight: 700;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s, color 0.2s;
+}
+.donate-amount {
+  height: 54px; font-size: 18px; white-space: nowrap;
+  background: #fff; color: #1a1a2e; border: 2px solid #8bb650;
+  box-shadow: 0 4px 14px rgba(139,182,80,0.3);
+}
+.donate-amount:hover {
+  background: #8bb650; color: #fff;
+  transform: translateY(-2px); box-shadow: 0 8px 22px rgba(139,182,80,0.5);
+}
+.donate-amount.popular {
+  overflow: visible;
+  background: linear-gradient(135deg, #e8401a, #c0392b); color: #fff;
+  border-color: #e8401a;
+  animation: popular-pulse 2s ease-out infinite;
+}
+.donate-amount.popular:hover { transform: translateY(-2px) scale(1.03); }
+.donate-badge {
+  position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+  background: #f0c040; color: #5a4200;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
+  padding: 2px 9px; border-radius: 10px; white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+.donate-other {
+  height: 50px; font-size: 16px;
+  background: #dac7fc; color: #4a2fa0; border: 2px solid #dac7fc;
+}
+.donate-other:hover { background: #b89ef5; border-color: #b89ef5; color: #fff; transform: translateY(-2px); }
+.donate-other img { width: 24px; height: 24px; border-radius: 6px; }
+/* блик по кнопкам */
+.donate-amount::after, .donate-other::after {
+  content: ''; position: absolute; top: 0; left: -75%;
+  width: 50%; height: 100%; pointer-events: none;
+  background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,0.45) 50%, transparent 100%);
+  transform: skewX(-20deg);
+  animation: shine 3.5s ease-in-out infinite;
+}
+.donate-amount.popular::after { display: none; }
+@keyframes shine { from { left: -75%; } to { left: 130%; } }
+@keyframes popular-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(232,64,26,0.55), 0 6px 20px rgba(232,64,26,0.4); }
+  70%  { box-shadow: 0 0 0 12px rgba(232,64,26,0), 0 6px 20px rgba(232,64,26,0.4); }
+  100% { box-shadow: 0 0 0 0 rgba(232,64,26,0), 0 6px 20px rgba(232,64,26,0.4); }
+}
+.donate-note { font-size: 12px; color: #888; margin-top: 10px; line-height: 1.5; }
+@media (max-width: 380px) { .donate-amount { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) {
+  .donate-amount.popular, .donate-amount::after, .donate-other::after { animation: none; }
+}
+
+/* ─── ИСТОРИЯ ─── */
+.story-section { max-width: 800px; margin: 0 auto; padding: 64px 24px; }
+.section-label {
+  font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  color: #8bb650; margin-bottom: 12px; text-align: center;
+}
+.story-section > h2 {
+  font-size: clamp(25px, 4vw, 32px); font-weight: 800; line-height: 1.25;
+  color: #1a1a2e; margin-bottom: 36px; text-align: center;
+}
+.story-photo { max-width: 320px; margin: 0 auto 36px; text-align: center; }
+.story-photo img {
+  width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 30%;
+  display: block; border-radius: 20px; border: 6px solid #fff;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+}
+.story-photo figcaption { font-size: 14px; color: #999; margin-top: 10px; }
+
+.story-card {
+  --accent: #8bb650; --accent-text: #fff;
+  background: #fff; border-radius: 20px; padding: 32px 36px; margin-bottom: 24px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+  border-left: 5px solid var(--accent);
+}
+.story-card.violet { --accent: #dac7fc; --accent-text: #4a2fa0; }
+.story-card.red    { --accent: #f5b5a0; --accent-text: #a03a10; }
+.story-card.yellow { --accent: #f0c040; --accent-text: #5a4200; }
+.story-step {
+  display: inline-block; background: var(--accent); color: var(--accent-text);
+  font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  padding: 4px 12px; border-radius: 20px; margin-bottom: 14px;
+}
+.story-card h3 { font-size: 21px; font-weight: 800; line-height: 1.35; color: #1a1a2e; margin-bottom: 14px; }
+.story-card p { color: #555; font-size: 16px; line-height: 1.8; }
+.story-card p + p { margin-top: 14px; }
+.story-card strong { color: #1a1a2e; }
+
+/* ─── ПОМОЧЬ МЕДИНЕ ─── */
+.donate-section {
+  background: #fff; padding: 56px 16px 64px; text-align: center;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+}
+.donate-section h2 { font-size: 28px; font-weight: 800; color: #1a1a2e; margin-bottom: 24px; }
+.donate-section .raise { text-align: left; }
+
+/* ─── РЕКВИЗИТЫ И КОНТАКТЫ ─── */
+.payment-section { padding: 64px 24px; text-align: center; }
+.payment-section.contacts { background: #fff; }
+.payment-section h2 { font-size: 28px; font-weight: 800; line-height: 1.3; color: #1a1a2e; margin-bottom: 36px; }
+.payment-cards {
+  display: flex; flex-wrap: wrap; gap: 20px;
+  max-width: 800px; margin: 0 auto; justify-content: center;
+}
+.payment-card {
+  flex: 1; min-width: 220px; background: #fff; border-radius: 20px;
+  padding: 28px; text-align: left; box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+}
+.contacts .payment-card { background: #f9f6f1; box-shadow: none; }
+.payment-card .card-icon {
+  width: 48px; height: 48px; border-radius: 12px; background: #e8f5d8;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 16px;
+}
+.payment-card:nth-child(2) .card-icon { background: #dac7fc; }
+.payment-card:nth-child(3) .card-icon { background: #fef3cd; }
+.payment-card:nth-child(4) .card-icon { background: #fde0d0; }
+.payment-card h3 {
+  font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  color: #999; margin-bottom: 8px;
+}
+.payment-card .value { font-size: 18px; font-weight: 800; color: #1a1a2e; word-break: break-word; }
+.payment-card .value-sub { font-size: 15px; color: #555; }
+.copy-btn {
+  background: none; border: none; color: #5a8a30; font: inherit;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  margin-top: 10px; padding: 0; display: block; text-decoration: none;
+}
+.copy-btn:hover { text-decoration: underline; }
+
+/* ─── ПРИЗЫВ И ПОДВАЛ ─── */
+.footer-cta {
+  background: linear-gradient(135deg, #8bb650, #6a9a3a);
+  padding: 64px 24px; text-align: center; color: #fff;
+}
+.footer-cta h2 { font-size: clamp(24px, 4vw, 40px); font-weight: 900; margin-bottom: 12px; }
+.footer-cta p { font-size: 17px; opacity: 0.9; max-width: 500px; margin: 0 auto 32px; }
+.donate-btn {
+  display: inline-block; background: #fff; color: #5a8a30;
+  font-family: 'Montserrat', sans-serif; font-size: 18px; font-weight: 700;
+  padding: 18px 56px; border-radius: 50px; text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2); transition: transform 0.25s;
+}
+.donate-btn:hover { transform: translateY(-3px); }
+footer {
+  background: #1a1a2e; color: rgba(255,255,255,0.45);
+  text-align: center; padding: 24px; font-size: 13px;
+}
+footer .todo { color: #6b5200; }
+
+@media (max-width: 540px) {
+  .story-section { padding: 48px 16px; }
+  .story-card { padding: 24px 20px; }
+  .payment-section { padding: 48px 16px; }
+  .payment-card { min-width: 100%; }
+}
