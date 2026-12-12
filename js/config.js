@@ -4,7 +4,7 @@ const CONFIG = {
   kaspiPayUrl: 'https://pay.kaspi.kz/pay/c5t1pevn',
   // Сервер, который создаёт ссылку Kaspi на точную сумму и сообщает об оплате.
   // Пока пусто, кнопки открывают общую ссылку, а сумму человек вводит сам.
-  donateApi: '',
+  donateApi: 'https://medina-komek.kz/api/donate',
   // Собрано и цель, в млн ₸
   raised: 45.674716,
   goal: 400,
