@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <title>Спасибо за помощь Медине</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body { min-height: 100vh; background: #1a1a2e; color: #fff;
+      display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+    .thanks { max-width: 440px; width: 100%; text-align: center; }
+    .thanks img { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; object-position: center 30%;
+      border: 4px solid #8bb650; margin-bottom: 20px; }
+    .thanks h1 { font-weight: 900; font-size: 26px; line-height: 1.25; margin-bottom: 14px; }
+    .thanks .paid { color: #b5e06a; font-weight: 600; font-size: 17px; margin-bottom: 14px; }
+    .thanks p { font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.8); margin-bottom: 24px; }
+    .thanks .share { display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 12px;
+      background: #25d366; color: #fff; text-decoration: none; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 16px; }
+    .thanks .back { display: inline-block; margin-top: 18px; color: rgba(255,255,255,0.7); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="thanks">
+    <img src="img/medina.jpg" alt="Медина" />
+    <h1>Спасибо, что помогли Медине!</h1>
+    <div class="paid" id="paid" hidden></div>
+    <p>Каждый тенге приближает Медину к лечению. Поделитесь сайтом с близкими — это тоже большая помощь.</p>
+    <a class="share" id="share" href="https://wa.me/" target="_blank" rel="noopener">Поделиться в WhatsApp</a>
+    <a class="back" href="./">Вернуться на сайт</a>
+  </div>
+  <script src="js/config.js"></script>
+  <script>
+    const site = new URL('./', location.href).href;
+    document.getElementById('share').href = 'https://wa.me/?text=' + encodeURIComponent(
+      'Помогите Медине, ей 3 года, нейробластома 4 стадии. Для кого-то 1000 тенге — мелочь, для неё — шанс на жизнь: ' + site);
+    // Сумму показываем, только если сервер подтвердил оплату
+    (async () => {
+      const id = new URLSearchParams(location.search).get('id');
+      if (!id || !CONFIG.donateApi) return;
+      try {
+        const resp = await fetch(CONFIG.donateApi + '/status?id=' + encodeURIComponent(id), { cache: 'no-store' });
+        const data = await resp.json();
+        if (data.status !== 'paid' || !data.amount) return;
+        const el = document.getElementById('paid');
+        el.textContent = 'Ваш платёж ' + data.amount.toLocaleString('ru-RU') + ' ₸ получен';
+        el.hidden = false;
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

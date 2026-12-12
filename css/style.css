@@ -261,3 +261,21 @@ footer .todo { color: #6b5200; }
   .payment-section { padding: 48px 16px; }
   .payment-card { min-width: 100%; }
 }
+
+/* ─── ДРУГАЯ СУММА И ОЖИДАНИЕ ОТВЕТА СЕРВЕРА ─── */
+.donate-other[hidden], .donate-custom[hidden] { display: none; }
+.donate-custom { display: flex; gap: 8px; }
+.donate-custom input {
+  flex: 1; min-width: 0; height: 50px; padding: 0 14px;
+  border: 2px solid #b89ef5; border-radius: 12px; background: #fff; color: #1a1a2e;
+  font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 18px;
+}
+.donate-custom input:focus { outline: none; border-color: #4a2fa0; }
+.donate-custom button {
+  height: 50px; padding: 0 20px; border: 0; border-radius: 12px; cursor: pointer;
+  background: #4a2fa0; color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 16px;
+}
+.donate-amount.loading, .donate-custom.loading { opacity: 0.6; cursor: progress; pointer-events: none; }
+
+.payment-card:nth-child(5) .card-icon { background: #cfe4f5; }
+.payment-card:nth-child(6) .card-icon { background: #fde0d0; }

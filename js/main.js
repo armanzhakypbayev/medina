@@ -1,11 +1,4 @@
-// ─── НАСТРОЙКИ СБОРА: меняйте здесь ───
-// kaspiPayUrl — ссылка Kaspi Pay (https://pay.kaspi.kz/pay/...). Пока пусто, кнопки сумм ведут к реквизитам.
-// raised / goal — собрано и цель сбора в млн ₸. Пока goal = null, вместо сумм видно «уточняется».
-const CONFIG = {
-  kaspiPayUrl: '',
-  raised: null,
-  goal: null,
-};
+// Настройки сбора — в js/config.js
 
 function formatMln(value) {
   return (Math.round(value * 10) / 10).toLocaleString('ru-RU') + ' млн ₸';
@@ -19,28 +12,10 @@ function animateFill(fill, pct) {
 }
 
 function updateProgress() {
-  const known = CONFIG.goal > 0;
   const raised = CONFIG.raised || 0;
-  const todo = '<span class="todo">уточняется</span>';
-  document.querySelectorAll('[data-raised]').forEach(el => {
-    if (known) el.textContent = formatMln(raised); else el.innerHTML = todo;
-  });
-  document.querySelectorAll('[data-left]').forEach(el => {
-    if (known) el.textContent = formatMln(Math.max(0, CONFIG.goal - raised)); else el.innerHTML = todo;
-  });
-  document.querySelectorAll('.raise .progress-fill').forEach(fill => {
-    animateFill(fill, known ? (raised / CONFIG.goal) * 100 : 0);
-  });
-}
-
-// Кнопки сумм: открываем Kaspi Pay, если ссылка задана, иначе ведём к реквизитам
-function setupDonateButtons() {
-  if (!CONFIG.kaspiPayUrl) return;
-  document.querySelectorAll('.donate-amount, .donate-other').forEach(a => {
-    a.href = CONFIG.kaspiPayUrl;
-    a.target = '_blank';
-    a.rel = 'noopener';
-  });
+  document.querySelectorAll('[data-raised]').forEach(el => el.textContent = formatMln(raised));
+  document.querySelectorAll('[data-left]').forEach(el => el.textContent = formatMln(Math.max(0, CONFIG.goal - raised)));
+  document.querySelectorAll('.raise .progress-fill').forEach(fill => animateFill(fill, (raised / CONFIG.goal) * 100));
 }
 
 function copyText(id, btn) {
@@ -62,5 +37,143 @@ document.addEventListener('click', e => {
   target.scrollIntoView({ behavior: 'smooth' });
 });
 
-setupDonateButtons();
+// ─── Оплата через Kaspi ───
+// Кнопка суммы просит у сервера ссылку Kaspi с уже введённой суммой.
+// Если сервер не задан или не ответил, открываем общую ссылку Kaspi — сумму человек введёт сам.
+const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+
+function donateClientId() {
+  try {
+    let id = sessionStorage.getItem('donate-client');
+    if (!id) {
+      id = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      sessionStorage.setItem('donate-client', id);
+    }
+    return id;
+  } catch (e) {
+    return '';
+  }
+}
+
+async function requestKaspiLink(amount) {
+  if (!CONFIG.donateApi) return null;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5000);
+  try {
+    const resp = await fetch(CONFIG.donateApi, {
+      method: 'POST',
+      body: JSON.stringify({ amount, client: donateClientId() }),
+      signal: ctrl.signal,
+    });
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    return /^https:\/\/pay\.kaspi\.kz\//.test(data.url) ? data : null;
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Ожидание оплаты: Kaspi сам на сайт не возвращает, поэтому спрашиваем сервер
+// и после оплаты ведём на страницу «Спасибо». Платёж помним в localStorage,
+// чтобы продолжить проверку, когда человек вернётся из приложения Kaspi.
+const PENDING_KEY = 'donate-pending';
+const PENDING_TTL = 20 * 60 * 1000;
+let pollTimer = null;
+
+function getPending() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
+    return p && Date.now() - p.t < PENDING_TTL ? p : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function setPending(p) {
+  try {
+    if (p) localStorage.setItem(PENDING_KEY, JSON.stringify(p));
+    else localStorage.removeItem(PENDING_KEY);
+  } catch (e) {}
+}
+
+function stopPolling() {
+  clearInterval(pollTimer);
+  pollTimer = null;
+}
+
+async function checkPending() {
+  const p = getPending();
+  if (!p || !CONFIG.donateApi) return stopPolling();
+  try {
+    const resp = await fetch(CONFIG.donateApi + '/status?id=' + encodeURIComponent(p.id), { cache: 'no-store' });
+    const data = await resp.json();
+    if (data.status === 'paid') {
+      setPending(null);
+      stopPolling();
+      window.location.href = 'thanks.html?id=' + encodeURIComponent(p.id);
+    } else if (data.status !== 'wait') {
+      setPending(null);
+      stopPolling();
+    }
+  } catch (e) {}
+}
+
+function startPolling() {
+  if (pollTimer || !getPending()) return;
+  checkPending();
+  pollTimer = setInterval(checkPending, 2500);
+}
+
+window.addEventListener('pageshow', startPolling);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') startPolling();
+});
+
+async function payWithKaspi(amount, el) {
+  if (el.classList.contains('loading')) return;
+  // На компьютере вкладку открываем сразу, иначе браузер заблокирует её как всплывающее окно
+  const tab = isMobile ? null : window.open('', '_blank');
+  if (tab) tab.opener = null;
+  el.classList.add('loading');
+  const link = await requestKaspiLink(amount);
+  el.classList.remove('loading');
+  if (link) {
+    setPending({ id: link.id, amount, t: Date.now() });
+    startPolling();
+  }
+  const url = link ? link.url : CONFIG.kaspiPayUrl;
+  if (tab) tab.location.href = url;
+  else window.location.href = url;
+}
+
+document.querySelectorAll('.donate-amount[data-amount]').forEach(btn => {
+  btn.href = CONFIG.kaspiPayUrl;
+  btn.addEventListener('click', e => {
+    e.preventDefault();
+    payWithKaspi(Number(btn.dataset.amount), btn);
+  });
+});
+
+// «Другая сумма»: с сервером показываем поле для суммы, без сервера — просто открываем Kaspi
+document.querySelectorAll('.donate-other').forEach(link => {
+  link.href = CONFIG.kaspiPayUrl;
+  const form = link.nextElementSibling;
+  if (!CONFIG.donateApi || !form || !form.classList.contains('donate-custom')) return;
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    link.hidden = true;
+    form.hidden = false;
+    form.querySelector('input').focus();
+  });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const amount = Math.round(Number(form.querySelector('input').value));
+    if (!(amount >= 100 && amount <= 1000000)) return;
+    payWithKaspi(amount, form);
+  });
+});
+
 updateProgress();
