@@ -18,7 +18,34 @@ function updateProgress() {
   document.querySelectorAll('.raise .progress-fill').forEach(fill => animateFill(fill, (raised / CONFIG.goal) * 100));
 }
 
+// ─── Пиксель Meta ───
+function track(event, params, options) {
+  if (window.fbq) fbq('track', event, params, options);
+}
+
+// Копирование реквизитов — тоже намерение помочь: одно событие на каждый реквизит
+const COPY_NAMES = {
+  kaspiNum: 'copy_kaspi', halykNum: 'copy_halyk', freedomNum: 'copy_freedom',
+  forteNum: 'copy_forte', rbkNum: 'copy_rbk', phoneNum: 'copy_phone',
+};
+const copyTracked = {};
+function trackCopy(id) {
+  const name = COPY_NAMES[id];
+  if (!name || copyTracked[name]) return;
+  copyTracked[name] = true;
+  track('InitiateCheckout', { content_name: name, content_category: 'requisites', currency: 'KZT' });
+}
+// Номер выделили и скопировали вручную, без кнопки
+document.addEventListener('copy', () => {
+  const node = window.getSelection && window.getSelection().anchorNode;
+  const el = node && (node.nodeType === 1 ? node : node.parentElement);
+  const card = el && el.closest('.payment-card');
+  const value = card && card.querySelector('.value[id]');
+  if (value) trackCopy(value.id);
+});
+
 function copyText(id, btn) {
+  trackCopy(id);
   const text = document.getElementById(id).innerText.replace(/\s/g, '');
   navigator.clipboard.writeText(text).then(() => {
     const orig = btn.innerText;
@@ -134,6 +161,7 @@ document.addEventListener('visibilitychange', () => {
 
 async function payWithKaspi(amount, el) {
   if (el.classList.contains('loading')) return;
+  track('InitiateCheckout', { value: amount, currency: 'KZT', content_name: 'kaspi_button', content_category: 'kaspi' });
   // На компьютере вкладку открываем сразу, иначе браузер заблокирует её как всплывающее окно
   const tab = isMobile ? null : window.open('', '_blank');
   if (tab) tab.opener = null;
