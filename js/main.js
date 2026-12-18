@@ -1,4 +1,5 @@
 // Настройки сбора — в js/config.js
+const isKz = document.documentElement.lang === 'kk';
 
 function formatMln(value) {
   return (Math.round(value * 10) / 10).toLocaleString('ru-RU') + ' млн ₸';
@@ -49,7 +50,7 @@ function copyText(id, btn) {
   const text = document.getElementById(id).innerText.replace(/\s/g, '');
   navigator.clipboard.writeText(text).then(() => {
     const orig = btn.innerText;
-    btn.innerText = 'Скопировано!';
+    btn.innerText = isKz ? 'Көшірілді!' : 'Скопировано!';
     setTimeout(() => btn.innerText = orig, 2000);
   });
 }
